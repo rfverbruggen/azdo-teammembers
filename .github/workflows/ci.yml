@@ -31,6 +31,8 @@ jobs:
 
   sonarcloud:
     needs: ["test"]
+    # Fork PRs have no access to SONAR_TOKEN, so the scan can only run on push and same-repo PRs
+    if: github.event_name == 'push' || !github.event.pull_request.head.repo.fork
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
