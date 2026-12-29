@@ -51,4 +51,5 @@ This extension contributes the following settings:
 
 - `azdo-teammembers.orgUrl`: add the url to your Azure DevOps organisation (e.g. `https://dev.azure.com/[organization]/`)
 - `azdo-teammembers.teammembers`: add a list of team members to the extension
+- `azdo-teammembers.completion-guid-case`: insert GUIDs in `uppercase` or `lowercase`. The default `preserve` uses the casing returned by the team member source.
 - `azdo-teammembers.cache-duration`: the number of seconds the cached objects are valid. Defaults to 24 hours.

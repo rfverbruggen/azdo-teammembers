@@ -35,6 +35,12 @@
           "type": "string",
           "description": "URL of the Azure DevOps organization."
         },
+        "azdo-teammembers.completion-guid-case": {
+          "type": "string",
+          "enum": ["preserve", "uppercase", "lowercase"],
+          "default": "preserve",
+          "description": "Letter casing for GUIDs inserted by completion."
+        },
         "azdo-teammembers.cache-duration": {
           "type": "number",
           "description": "The number of seconds a cached value is valid.",
