@@ -63,6 +63,17 @@ suite("CachedRepository", () => {
     );
   });
 
+  test("should return team members when caching them fails", async () => {
+    cacheStub.Has.withArgs(cacheKey).returns(false);
+    cacheStub.Create.rejects(new Error("write failed"));
+    teamMemberRepositoryStub.GetTeamMembers.resolves(teamMembers);
+
+    const result = await cachedRepository.GetTeamMembers();
+
+    assert.strictEqual(result, teamMembers);
+    assert.strictEqual(cacheStub.Create.calledOnce, true);
+  });
+
   test("should handle empty team members list", async () => {
     cacheStub.Has.withArgs(cacheKey).returns(false);
     teamMemberRepositoryStub.GetTeamMembers.resolves([]);
