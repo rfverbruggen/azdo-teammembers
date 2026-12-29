@@ -4,6 +4,7 @@ import { GuidCompletionItemProvider } from "../../../src/providers";
 import * as helper from "../../helper";
 import TeamMemberFactory from "../../../src/factories/TeamMemberFactory";
 import ConfigurationTeamMemberRepository from "../../../src/repositories/ConfigurationTeamMemberRepository";
+import { SETTINGS_SECTION } from "../../../src/constants";
 
 suite("GuidCompletionItemProvider Test Suite", () => {
   test("NoConfig_ZeroCompletionItems_Success", async () => {
@@ -60,6 +61,38 @@ suite("GuidCompletionItemProvider Test Suite", () => {
     assert.strictEqual(completionItems[0].insertText, `<${johnGuid}>`);
     assert.strictEqual(completionItems[0].label, johnName);
   });
+
+  for (const [casing, expected] of [
+    ["preserve", "F5b3c8Dd-1c9d-4ddf-92f4-c52b195da01a"],
+    ["uppercase", "F5B3C8DD-1C9D-4DDF-92F4-C52B195DA01A"],
+    ["lowercase", "f5b3c8dd-1c9d-4ddf-92f4-c52b195da01a"],
+  ]) {
+    test(`Configurable GUID casing: ${casing}`, async () => {
+      const original = "F5b3c8Dd-1c9d-4ddf-92f4-c52b195da01a";
+      const config = vscode.workspace.getConfiguration(SETTINGS_SECTION);
+      const target = vscode.ConfigurationTarget.Global;
+      await helper.changeConfig([{ guid: original, name: "John Doe" }]);
+      const memberFactory = new TeamMemberFactory();
+      memberFactory.AddTeamMemberRepository(new ConfigurationTeamMemberRepository());
+      const provider = new GuidCompletionItemProvider(memberFactory);
+
+      await config.update("completion-guid-case", casing, target);
+      try {
+        const [item] = await provider.provideCompletionItems(
+          {} as vscode.TextDocument,
+          {} as vscode.Position,
+          {} as vscode.CancellationToken,
+          {} as vscode.CompletionContext
+        );
+        assert.strictEqual(item.insertText, `<${expected}>`);
+        assert.strictEqual(item.label, "John Doe");
+        assert.strictEqual((await memberFactory.GetTeamMembers())[0].guid, original);
+      } finally {
+        await config.update("completion-guid-case", undefined, target);
+        await helper.clearConfig();
+      }
+    });
+  }
 
   test("ValidConfig_TwoCompletionItems_Success", async () => {
     // Arrange.
