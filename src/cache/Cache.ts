@@ -45,7 +45,7 @@ export default class Cache implements ICache {
     }
   }
 
-  Create(key: string, value: any, expiration?: number) {
+  Create(key: string, value: any, expiration?: number): Thenable<void> {
     let exp;
 
     if (typeof expiration !== "undefined") {
@@ -61,14 +61,14 @@ export default class Cache implements ICache {
     return this._context.globalState.update(this._namespace, this._cache);
   }
 
-  Update(key: string, value: any, expiration?: number) {
+  Update(key: string, value: any, expiration?: number): Thenable<void> {
     return this.Create(key, value, expiration);
   }
 
-  Delete(key: string) {
+  Delete(key: string): Thenable<void> {
     // Does item exist?
     if (typeof this._cache[key] === "undefined") {
-      return;
+      return Promise.resolve();
     }
 
     // Delete from local object
@@ -88,7 +88,7 @@ export default class Cache implements ICache {
     return items;
   }
 
-  DeleteAll() {
+  DeleteAll(): Thenable<void> {
     this._cache = {};
     return this._context.globalState.update(this._namespace, undefined);
   }

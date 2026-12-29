@@ -17,7 +17,12 @@ export default class CachedRepository implements ITeamMemberRepository {
 
     const teamMembers = await this._teamMemberRepository.GetTeamMembers();
 
-    this._cache.Create(this._key, teamMembers, this._expiration);
+    try {
+      await this._cache.Create(this._key, teamMembers, this._expiration);
+    } catch (error) {
+      // The team members are still usable when they can't be cached
+      console.error("Failed to cache the team members", error);
+    }
 
     return teamMembers;
   }

@@ -5,15 +5,15 @@ export interface ICache {
 
   Has(key: string): boolean;
 
-  Create(key: string, value: object, expiration?: number): void;
+  Create(key: string, value: object, expiration?: number): Thenable<void>;
 
-  Update(key: string, value: object, expiration?: number): void;
+  Update(key: string, value: object, expiration?: number): Thenable<void>;
 
-  Delete(key: string): void;
+  Delete(key: string): Thenable<void>;
 
   ReadAll(): ICacheObject;
 
-  DeleteAll(): void;
+  DeleteAll(): Thenable<void>;
 
   GetExpiration(key: string): number | undefined;
 
