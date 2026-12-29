@@ -6,6 +6,8 @@ on:
       - "main"
   pull_request:
     branches: [main]
+  # Run on main to publish a release by hand, e.g. after a merge that did not start CI
+  workflow_dispatch:
 
 permissions:
   contents: write
