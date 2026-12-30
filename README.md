@@ -45,7 +45,7 @@ Add your team members to the VS Code settings.
 }
 ```
 
-## Extension Settings
+## Extension settings
 
 This extension contributes the following settings:
 
@@ -53,3 +53,7 @@ This extension contributes the following settings:
 - `azdo-teammembers.teammembers`: add a list of team members to the extension
 - `azdo-teammembers.completion-guid-case`: insert GUIDs in `uppercase` or `lowercase`. The default `preserve` uses the casing returned by the team member source.
 - `azdo-teammembers.cache-duration`: the number of seconds the cached objects are valid. Defaults to 24 hours.
+
+## Extension commands
+
+- `azdo-teammembers.refreshCache`: refresh the team member repository cache.
