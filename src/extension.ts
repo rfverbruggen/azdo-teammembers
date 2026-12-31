@@ -55,6 +55,10 @@ export async function activate(context: vscode.ExtensionContext) {
     );
 
     teamMemberFactory.AddTeamMemberRepository(cachedAzDOTeamMemberRepository);
+
+    if (credentialStore.IsAuthenticated() && !cache.Has(CACHE_KEY)) {
+      void preloadTeamMembers(cachedAzDOTeamMemberRepository);
+    }
   }
 
   const registeredCompletionItemProvider =
@@ -84,4 +88,13 @@ export function deactivate() {
     disposables.forEach((item) => item.dispose());
   }
   disposables = [];
+}
+
+async function preloadTeamMembers(repository: CachedRepository): Promise<void> {
+  try {
+    await repository.GetTeamMembers();
+  } catch (error) {
+    // Startup preloading is best-effort; requests will retry on demand
+    console.error("Failed to preload team members", error);
+  }
 }

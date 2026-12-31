@@ -91,4 +91,70 @@ suite("CachedRepository", () => {
       true
     );
   });
+
+  test("should deduplicate concurrent fetches when cache is cold", async () => {
+    let resolveFetch!: (members: TeamMember[]) => void;
+    const pendingFetch = new Promise<TeamMember[]>((resolve) => {
+      resolveFetch = resolve;
+    });
+
+    cacheStub.Has.withArgs(cacheKey).returns(false);
+    teamMemberRepositoryStub.GetTeamMembers.returns(pendingFetch);
+
+    const firstCall = cachedRepository.GetTeamMembers();
+    const secondCall = cachedRepository.GetTeamMembers();
+
+    resolveFetch(teamMembers);
+
+    const [firstResult, secondResult] = await Promise.all([
+      firstCall,
+      secondCall,
+    ]);
+
+    assert.strictEqual(firstResult, teamMembers);
+    assert.strictEqual(secondResult, teamMembers);
+    assert.strictEqual(
+      teamMemberRepositoryStub.GetTeamMembers.calledOnce,
+      true
+    );
+    assert.strictEqual(
+      cacheStub.Create.calledOnceWithExactly(
+        cacheKey,
+        teamMembers,
+        cacheExpiration
+      ),
+      true
+    );
+  });
+
+  test("should retry fetching after a previous fetch fails", async () => {
+    cacheStub.Has.withArgs(cacheKey).returns(false);
+    teamMemberRepositoryStub.GetTeamMembers.onFirstCall().rejects(
+      new Error("network error")
+    );
+    teamMemberRepositoryStub.GetTeamMembers.onSecondCall().resolves(
+      teamMembers
+    );
+
+    await assert.rejects(
+      () => cachedRepository.GetTeamMembers(),
+      /network error/
+    );
+
+    const result = await cachedRepository.GetTeamMembers();
+
+    assert.strictEqual(result, teamMembers);
+    assert.strictEqual(
+      teamMemberRepositoryStub.GetTeamMembers.calledTwice,
+      true
+    );
+    assert.strictEqual(
+      cacheStub.Create.calledOnceWithExactly(
+        cacheKey,
+        teamMembers,
+        cacheExpiration
+      ),
+      true
+    );
+  });
 });
